@@ -1,0 +1,48 @@
+---
+import type { Testimonial } from '../lib/sanity';
+import { buildImageAttrs } from '../lib/sanity';
+
+interface Props {
+  testimonial: Testimonial;
+}
+
+const { testimonial } = Astro.props;
+const photo = testimonial.projectImage
+  ? buildImageAttrs(
+      testimonial.projectImage,
+      `Work completed for ${testimonial.authorLabel} in ${testimonial.area}`,
+      400,
+      1,
+    )
+  : undefined;
+---
+
+{
+  testimonial.permissionConfirmed && (
+    <figure class="flex h-full flex-col justify-between gap-4 border border-line bg-surface p-5">
+      <blockquote class="text-base leading-[1.58] text-iron">“{testimonial.quote}”</blockquote>
+
+      <figcaption class="flex items-center gap-3 border-t border-line pt-3">
+        {photo && (
+          <img
+            src={photo.src}
+            srcset={photo.srcset}
+            sizes="48px"
+            width={photo.width}
+            height={photo.height}
+            alt={photo.alt}
+            loading="lazy"
+            decoding="async"
+            class="size-12 shrink-0 rounded-[2px] border border-line object-cover"
+          />
+        )}
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold text-iron">{testimonial.authorLabel}</p>
+          <p class="font-mono text-xs uppercase tracking-[0.06em] text-brass-ink">
+            {testimonial.area}
+          </p>
+        </div>
+      </figcaption>
+    </figure>
+  )
+}

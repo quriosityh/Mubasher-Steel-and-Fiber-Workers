@@ -1,0 +1,236 @@
+---
+import { CATEGORIES } from '../lib/categories';
+
+interface Props {
+  whatsappDigits: string;
+}
+
+const { whatsappDigits } = Astro.props;
+---
+
+<form
+  id="quote-form"
+  data-whatsapp-digits={whatsappDigits}
+  novalidate
+  class="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7"
+>
+  <div class="grid gap-4 sm:grid-cols-2 sm:gap-5">
+    <div class="flex flex-col gap-1.5">
+      <label for="quote-item" class="text-sm font-semibold text-iron">
+        What do you need? <span class="text-danger" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="quote-item"
+        name="item"
+        type="text"
+        required
+        list="quote-item-suggestions"
+        placeholder="e.g. Sliding main gate, window grills"
+        aria-describedby="quote-item-error"
+        class="h-12 w-full rounded-xl border border-line bg-travertine/40 px-4 text-base text-iron placeholder:text-iron-muted/70 transition-colors focus-visible:border-iron focus-visible:bg-surface"
+      />
+      <datalist id="quote-item-suggestions">
+        {CATEGORIES.map((c) => <option value={c.label} />)}
+      </datalist>
+      <p id="quote-item-error" class="hidden text-sm font-medium text-danger" role="alert"></p>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="quote-area" class="text-sm font-semibold text-iron">
+        Area in Lahore <span class="text-danger" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="quote-area"
+        name="area"
+        type="text"
+        required
+        placeholder="e.g. Johar Town, Gulberg, DHA"
+        aria-describedby="quote-area-error"
+        class="h-12 w-full rounded-xl border border-line bg-travertine/40 px-4 text-base text-iron placeholder:text-iron-muted/70 transition-colors focus-visible:border-iron focus-visible:bg-surface"
+      />
+      <p id="quote-area-error" class="hidden text-sm font-medium text-danger" role="alert"></p>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="quote-size" class="text-sm font-semibold text-iron">
+        Approximate size <span class="font-normal text-iron-muted">(optional)</span>
+      </label>
+      <input
+        id="quote-size"
+        name="size"
+        type="text"
+        placeholder="e.g. 12 ft wide, or 4 windows"
+        class="h-12 w-full rounded-xl border border-line bg-travertine/40 px-4 text-base text-iron placeholder:text-iron-muted/70 transition-colors focus-visible:border-iron focus-visible:bg-surface"
+      />
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="quote-when" class="text-sm font-semibold text-iron">
+        When needed <span class="font-normal text-iron-muted">(optional)</span>
+      </label>
+      <input
+        id="quote-when"
+        name="when"
+        type="text"
+        placeholder="e.g. This month, urgent repair"
+        class="h-12 w-full rounded-xl border border-line bg-travertine/40 px-4 text-base text-iron placeholder:text-iron-muted/70 transition-colors focus-visible:border-iron focus-visible:bg-surface"
+      />
+    </div>
+  </div>
+
+  <div class="mt-4 flex flex-col gap-1.5 sm:mt-5">
+    <label for="quote-note" class="text-sm font-semibold text-iron">
+      Extra note <span class="font-normal text-iron-muted">(optional)</span>
+    </label>
+    <textarea
+      id="quote-note"
+      name="note"
+      rows="4"
+      placeholder="Any design idea, material preference, or quantity"
+      class="min-h-[112px] w-full resize-y rounded-xl border border-line bg-travertine/40 px-4 py-3.5 text-base leading-relaxed text-iron placeholder:text-iron-muted/70 transition-colors focus-visible:border-iron focus-visible:bg-surface"
+    ></textarea>
+  </div>
+
+  <div class="mt-5 rounded-xl border border-brass/35 bg-brass/10 px-4 py-3">
+    <p class="text-xs leading-relaxed text-iron sm:text-sm">
+      <strong>Photo reminder:</strong> Opens WhatsApp with your details filled in — please attach a
+      photo of the space or a reference design there.
+    </p>
+  </div>
+
+  <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <button
+      type="submit"
+      class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 text-sm font-semibold text-white transition-all duration-150 ease-[var(--ease-gate)] hover:bg-whatsapp-dark active:scale-[0.985] sm:w-auto"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+        class="shrink-0"
+      >
+        <path d="M12.04 2a9.92 9.92 0 0 0-8.46 15.11L2 22l5.02-1.54A9.93 9.93 0 1 0 12.04 2Zm5.78 14.08c-.24.67-1.39 1.29-1.93 1.37-.49.07-1.12.1-1.8-.11-.41-.13-.95-.31-1.63-.6-2.86-1.24-4.72-4.13-4.86-4.32-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.08.99-2.36.26-.28.57-.35.76-.35h.55c.17 0 .41-.07.64.49.24.57.81 1.97.88 2.11.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.16-.3.36-.43.48-.14.14-.29.29-.12.57.16.28.73 1.2 1.56 1.94 1.07.96 1.98 1.26 2.26 1.4.28.14.45.12.61-.07.17-.19.71-.83.9-1.12.19-.28.38-.24.64-.14.26.09 1.66.78 1.94.92.28.14.47.21.54.33.07.12.07.69-.17 1.36Z" />
+      </svg>
+      <span>Send Quote Details on WhatsApp</span>
+    </button>
+
+    <p class="font-mono text-xs uppercase tracking-[0.04em] text-iron-muted">
+      No data stored on our server
+    </p>
+  </div>
+
+  <div id="quote-feedback" hidden class="mt-4 border-t border-line pt-4">
+    <p class="text-sm text-iron">
+      WhatsApp link ready. If it did not open automatically,
+      <a
+        id="quote-fallback-link"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-semibold text-brass-ink underline underline-offset-4 hover:text-iron"
+      >
+        tap here to open WhatsApp
+      </a>.
+    </p>
+  </div>
+</form>
+
+<script>
+  import { trackQuoteSubmit } from '../lib/analytics';
+  import { buildQuoteMessage, buildWhatsAppUrl } from '../lib/whatsapp';
+
+  function initQuoteForm() {
+    const form = document.getElementById('quote-form') as HTMLFormElement | null;
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = 'true';
+
+    const digits = form.dataset.whatsappDigits || '';
+    const itemInput = form.querySelector<HTMLInputElement>('#quote-item');
+    const areaInput = form.querySelector<HTMLInputElement>('#quote-area');
+    const sizeInput = form.querySelector<HTMLInputElement>('#quote-size');
+    const whenInput = form.querySelector<HTMLInputElement>('#quote-when');
+    const noteInput = form.querySelector<HTMLTextAreaElement>('#quote-note');
+
+    const itemError = form.querySelector<HTMLElement>('#quote-item-error');
+    const areaError = form.querySelector<HTMLElement>('#quote-area-error');
+    const feedback = form.querySelector<HTMLElement>('#quote-feedback');
+    const fallbackLink = form.querySelector<HTMLAnchorElement>('#quote-fallback-link');
+
+    const setError = (input: HTMLInputElement | null, el: HTMLElement | null, message: string) => {
+      if (!input || !el) return;
+      if (message) {
+        input.setAttribute('aria-invalid', 'true');
+        input.classList.add('border-danger');
+        el.textContent = message;
+        el.classList.remove('hidden');
+      } else {
+        input.removeAttribute('aria-invalid');
+        input.classList.remove('border-danger');
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    };
+
+    itemInput?.addEventListener('input', () => {
+      if (itemInput.value.trim()) setError(itemInput, itemError, '');
+    });
+
+    areaInput?.addEventListener('input', () => {
+      if (areaInput.value.trim()) setError(areaInput, areaError, '');
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const item = itemInput?.value.trim() || '';
+      const area = areaInput?.value.trim() || '';
+      let firstInvalid: HTMLInputElement | null = null;
+
+      if (!item) {
+        setError(itemInput, itemError, 'Please enter what you need (for example: main gate).');
+        firstInvalid = itemInput;
+      } else {
+        setError(itemInput, itemError, '');
+      }
+
+      if (!area) {
+        setError(areaInput, areaError, 'Please enter your area in Lahore.');
+        if (!firstInvalid) firstInvalid = areaInput;
+      } else {
+        setError(areaInput, areaError, '');
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      const message = buildQuoteMessage({
+        item,
+        area,
+        size: sizeInput?.value,
+        when: whenInput?.value,
+        note: noteInput?.value,
+      });
+
+      const waUrl = buildWhatsAppUrl(digits, message);
+
+      // Privacy rule: analytics sends only { item, area } — never note, name, or phone.
+      trackQuoteSubmit({ item, area });
+
+      if (fallbackLink) {
+        fallbackLink.href = waUrl;
+      }
+      if (feedback) {
+        feedback.hidden = false;
+      }
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  initQuoteForm();
+  document.addEventListener('astro:page-load', initQuoteForm);
+</script>

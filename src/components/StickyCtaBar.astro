@@ -1,0 +1,104 @@
+---
+import { Phone } from '@lucide/astro';
+
+interface Props {
+  whatsappHref: string;
+  telHref: string;
+}
+
+const { whatsappHref, telHref } = Astro.props;
+---
+
+<div
+  id="sticky-cta-bar"
+  data-surface="dark"
+  transition:persist
+  class="on-dark sticky-dock fixed inset-x-0 bottom-0 z-40 px-3 pt-2 pb-[calc(0.65rem+env(safe-area-inset-bottom))] md:hidden"
+>
+  <div class="mx-auto flex max-w-[460px] items-center gap-2 rounded-full border border-white/15 bg-[#0b0908]/92 p-1.5 shadow-2xl backdrop-blur-md">
+    <a
+      href={whatsappHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-track="whatsapp_click"
+      data-track-label="sticky_bar"
+      class="inline-flex min-h-11 flex-[1.55] items-center justify-center gap-2 rounded-full bg-whatsapp px-5 text-sm font-semibold text-white no-underline transition-all duration-150 ease-[var(--ease-gate)] hover:bg-whatsapp-dark active:scale-[0.97]"
+    >
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+        class="shrink-0"
+      >
+        <path d="M12.04 2a9.92 9.92 0 0 0-8.46 15.11L2 22l5.02-1.54A9.93 9.93 0 1 0 12.04 2Zm5.78 14.08c-.24.67-1.39 1.29-1.93 1.37-.49.07-1.12.1-1.8-.11-.41-.13-.95-.31-1.63-.6-2.86-1.24-4.72-4.13-4.86-4.32-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.08.99-2.36.26-.28.57-.35.76-.35h.55c.17 0 .41-.07.64.49.24.57.81 1.97.88 2.11.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.16-.3.36-.43.48-.14.14-.29.29-.12.57.16.28.73 1.2 1.56 1.94 1.07.96 1.98 1.26 2.26 1.4.28.14.45.12.61-.07.17-.19.71-.83.9-1.12.19-.28.38-.24.64-.14.26.09 1.66.78 1.94.92.28.14.47.21.54.33.07.12.07.69-.17 1.36Z" />
+      </svg>
+      <span>WhatsApp</span>
+    </a>
+
+    <a
+      href={telHref}
+      data-track="call_click"
+      data-track-label="sticky_bar"
+      class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 text-sm font-semibold text-white no-underline transition-all duration-150 ease-[var(--ease-gate)] hover:bg-white/[0.14] active:scale-[0.97]"
+    >
+      <Phone class="size-[17px] shrink-0" aria-hidden="true" />
+      <span>Call</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .sticky-dock {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 320ms var(--ease-gate),
+      transform 320ms var(--ease-gate);
+    will-change: transform, opacity;
+  }
+
+  .sticky-dock.is-hidden {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.95);
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  let heroObserver: IntersectionObserver | undefined;
+
+  function syncStickyDock() {
+    const dock = document.getElementById('sticky-cta-bar');
+    if (!dock) return;
+
+    heroObserver?.disconnect();
+    heroObserver = undefined;
+
+    const heroActions = document.getElementById('hero-actions');
+    if (!heroActions || !('IntersectionObserver' in window)) {
+      dock.classList.remove('is-hidden');
+      return;
+    }
+
+    // Hide while hero action bar is visible; glide up as soon as user scrolls past it
+    const rect = heroActions.getBoundingClientRect();
+    const isHeroVisible = rect.bottom > 24 && rect.top < window.innerHeight;
+    dock.classList.toggle('is-hidden', isHeroVisible);
+
+    heroObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        dock.classList.toggle('is-hidden', entry.isIntersecting);
+      },
+      { threshold: 0.08 },
+    );
+
+    heroObserver.observe(heroActions);
+  }
+
+  syncStickyDock();
+  document.addEventListener('astro:page-load', syncStickyDock);
+</script>

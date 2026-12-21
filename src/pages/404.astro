@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSiteSettings } from '../lib/sanity';
+import { buildGreetingMessage, buildWhatsAppUrl } from '../lib/whatsapp';
+
+const settings = await getSiteSettings();
+const whatsappHref = buildWhatsAppUrl(
+  settings.whatsappDigits,
+  buildGreetingMessage(settings.businessName),
+);
+---
+
+<BaseLayout
+  title={`Page Not Found — ${settings.businessName}`}
+  description="The page you were looking for could not be found. Browse our gallery or contact us on WhatsApp."
+  settings={settings}
+  noindex={true}
+>
+  <section class="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <p class="font-mono text-sm uppercase tracking-[0.06em] text-brass-ink tabular-nums">404</p>
+    <h1 class="mt-3 text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.08] tracking-[-0.03em] text-iron">
+      Page not found
+    </h1>
+    <p class="mt-3 max-w-md text-base leading-[1.58] text-iron-muted">
+      The link may be old or moved. Go back home, view our project gallery, or message us directly.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="/"
+        class="inline-flex min-h-12 items-center justify-center rounded-[3px] bg-iron px-5 text-sm font-semibold text-surface no-underline transition-colors duration-150 hover:bg-iron-soft"
+      >
+        Home
+      </a>
+      <a
+        href="/gallery"
+        class="inline-flex min-h-12 items-center justify-center rounded-[3px] border border-iron bg-surface px-5 text-sm font-semibold text-iron no-underline transition-colors duration-150 hover:bg-iron hover:text-surface"
+      >
+        Gallery
+      </a>
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="whatsapp_click"
+        data-track-label="404_whatsapp"
+        class="inline-flex min-h-12 items-center justify-center rounded-[3px] bg-whatsapp px-5 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-whatsapp-dark"
+      >
+        WhatsApp Us
+      </a>
+    </div>
+  </section>
+</BaseLayout>

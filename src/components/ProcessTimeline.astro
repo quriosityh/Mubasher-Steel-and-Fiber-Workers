@@ -1,0 +1,222 @@
+---
+import {
+  CircleCheck,
+  FileCheckCorner,
+  Hammer,
+  MessageCircle,
+  Ruler,
+  Wallet,
+  Wrench,
+} from '@lucide/astro';
+import type { ProcessStep } from '../lib/sanity';
+
+interface Props {
+  steps: ProcessStep[];
+  compact?: boolean;
+}
+
+const { steps, compact = false } = Astro.props;
+
+const stepFallbackDescriptions: Record<number, string> = {
+  0: 'Send a photo, area, and approximate size on WhatsApp for a rough estimate.',
+  1: 'We visit your site in Lahore to take exact measurements and check fitting needs.',
+  2: 'After confirming design, material, and size, we share the final written price.',
+  3: 'Work begins once the agreed advance payment is confirmed.',
+  4: 'Cut, welded, primed, and painted carefully at our Garhi Shahu workshop.',
+  5: 'Delivered and fitted cleanly at your location in Lahore.',
+  6: 'Final balance is settled once installation is checked and complete.',
+};
+
+const stepStyles = [
+  {
+    badge: 'border-whatsapp/40 bg-whatsapp/10 text-whatsapp-dark',
+    accent: 'hover:border-whatsapp/50',
+  },
+  { badge: 'border-brass/50 bg-brass/10 text-brass-ink', accent: 'hover:border-brass' },
+  { badge: 'border-iron/25 bg-iron/8 text-iron', accent: 'hover:border-iron/50' },
+  { badge: 'border-brass/50 bg-brass/10 text-brass-ink', accent: 'hover:border-brass' },
+  { badge: 'border-oxide/40 bg-oxide/10 text-oxide', accent: 'hover:border-oxide/60' },
+  { badge: 'border-iron/25 bg-iron/8 text-iron', accent: 'hover:border-iron/50' },
+  {
+    badge: 'border-whatsapp/50 bg-whatsapp/12 text-whatsapp-dark',
+    accent: 'hover:border-whatsapp/60',
+  },
+];
+
+const stepIcons = [MessageCircle, Ruler, FileCheckCorner, Wallet, Hammer, Wrench, CircleCheck];
+---
+
+<div class="process-timeline relative">
+  {/* Continuous vertical track + GPU weld-seam fill */}
+  <div
+    class="pointer-events-none absolute top-4 bottom-4 left-[17px] w-[2px] bg-line sm:left-[21px]"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="weld-seam pointer-events-none absolute top-4 bottom-4 left-[17px] w-[2px] origin-top bg-oxide sm:left-[21px]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <ol class:list={['relative flex flex-col', compact ? 'gap-3' : 'gap-3.5 sm:gap-4']}>
+    {
+      steps.map((step, index) => {
+        const number = String(index + 1).padStart(2, '0');
+        const style = stepStyles[index % stepStyles.length];
+        const Icon = stepIcons[index % stepIcons.length];
+        const rawDesc = step.description?.trim() || '';
+        const description =
+          !rawDesc || rawDesc.includes('[PLACEHOLDER]')
+            ? (stepFallbackDescriptions[index] ??
+              'Handled directly by our Lahore workshop team.')
+            : rawDesc;
+
+        return (
+          <li
+            class="process-step group relative pl-12 sm:pl-14"
+            style={`--step-idx: ${index};`}
+          >
+            {/* Icon node badge */}
+            <span
+              class:list={[
+                'absolute top-3 left-0 flex size-9 items-center justify-center rounded-full border transition-transform duration-300 ease-[var(--ease-gate)] group-hover:scale-105 sm:top-3.5 sm:size-11',
+                style.badge,
+              ]}
+              aria-hidden="true"
+            >
+              <Icon class="size-4 sm:size-[18px]" stroke-width="2" />
+            </span>
+
+            {/* Interactive card surface */}
+            <div
+              class:list={[
+                'rounded-[4px] border border-line bg-surface transition-all duration-300 ease-[var(--ease-gate)] group-hover:-translate-y-0.5 group-hover:shadow-sm',
+                style.accent,
+                compact ? 'px-4 py-3' : 'px-4 py-3.5 sm:px-5 sm:py-4',
+              ]}
+            >
+              <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-mono text-[11px] font-bold text-brass-ink tabular-nums">
+                    {number}
+                  </span>
+                  <h3
+                    class:list={[
+                      'font-semibold tracking-[-0.015em] text-iron',
+                      compact ? 'text-sm sm:text-base' : 'text-[15px] sm:text-lg',
+                    ]}
+                  >
+                    {step.title}
+                  </h3>
+                </div>
+
+                {step.timelineNote && (
+                  <span class="inline-flex w-fit shrink-0 rounded-full bg-travertine px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-brass-ink">
+                    {step.timelineNote}
+                  </span>
+                )}
+              </div>
+
+              <p
+                class:list={[
+                  'mt-1 leading-relaxed text-iron-muted',
+                  compact ? 'text-xs sm:text-sm' : 'text-sm',
+                ]}
+              >
+                {description}
+              </p>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>
+
+<style>
+  .weld-seam {
+    transform: scaleY(1);
+    opacity: 0.45;
+  }
+
+  .process-step {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 420ms var(--ease-gate),
+      transform 420ms var(--ease-gate);
+    transition-delay: calc(var(--step-idx, 0) * 55ms);
+  }
+
+  .process-step.is-pending {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .process-timeline {
+        view-timeline-name: --weld-timeline;
+        view-timeline-axis: block;
+      }
+
+      .weld-seam {
+        opacity: 1;
+        transform: scaleY(0);
+        animation: weld-fill linear both;
+        animation-timeline: --weld-timeline;
+        animation-range: entry 15% cover 70%;
+      }
+    }
+  }
+
+  @keyframes weld-fill {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .process-step.is-pending {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  function initProcessSteps() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+
+    const steps = document.querySelectorAll<HTMLElement>('.process-step');
+    if (steps.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('is-pending');
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -24px 0px' },
+    );
+
+    steps.forEach((step) => {
+      const rect = step.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.92) {
+        step.classList.add('is-pending');
+        observer.observe(step);
+      }
+    });
+  }
+
+  initProcessSteps();
+  document.addEventListener('astro:page-load', initProcessSteps);
+</script>

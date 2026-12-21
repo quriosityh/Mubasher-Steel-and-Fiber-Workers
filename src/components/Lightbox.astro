@@ -1,0 +1,207 @@
+---
+import { ChevronLeft, ChevronRight, X } from '@lucide/astro';
+
+interface Props {
+  whatsappDigits: string;
+}
+
+const { whatsappDigits } = Astro.props;
+---
+
+{/* 1. Clean Project Detail Modal (OLX / YouTube style: clean photo on top, details below) */}
+<dialog
+  id="project-lightbox"
+  aria-labelledby="lightbox-title"
+  data-whatsapp-digits={whatsappDigits}
+  class="detail-dialog m-auto w-[min(100vw,640px)] max-h-[94dvh] overflow-y-auto border-0 bg-surface p-0 text-iron shadow-2xl backdrop:bg-iron/80 sm:rounded-[4px]"
+>
+  <div class="relative flex flex-col">
+    {/* Minimal close button floating top-right */}
+    <button
+      id="lightbox-close"
+      type="button"
+      aria-label="Close project"
+      class="absolute top-3 right-3 z-20 inline-flex size-10 items-center justify-center rounded-full bg-iron/75 text-white backdrop-blur-sm transition-colors duration-150 hover:bg-iron"
+    >
+      <X class="size-5" aria-hidden="true" />
+    </button>
+
+    {/* Clean Photo on Top — tap to open full-screen photo-only gallery viewer */}
+    <div
+      id="lightbox-photo-wrap"
+      class="relative aspect-[4/3] w-full overflow-hidden bg-iron"
+    >
+      <button
+        id="lightbox-open-fullscreen"
+        type="button"
+        aria-label="View full screen photo"
+        class="block h-full w-full cursor-zoom-in p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brass-light"
+      >
+        <img
+          id="lightbox-image"
+          src=""
+          alt=""
+          draggable="false"
+          class="block h-full w-full object-contain transition-opacity duration-200"
+        />
+      </button>
+
+      <button
+        id="lightbox-prev"
+        type="button"
+        hidden
+        aria-label="Previous photo"
+        class="absolute top-1/2 left-2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-iron/70 text-white backdrop-blur-sm transition-colors hover:bg-iron"
+      >
+        <ChevronLeft class="size-5" aria-hidden="true" />
+      </button>
+
+      <button
+        id="lightbox-next"
+        type="button"
+        hidden
+        aria-label="Next photo"
+        class="absolute top-1/2 right-2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-iron/70 text-white backdrop-blur-sm transition-colors hover:bg-iron"
+      >
+        <ChevronRight class="size-5" aria-hidden="true" />
+      </button>
+
+      <span
+        id="lightbox-counter"
+        hidden
+        class="pointer-events-none absolute right-3 bottom-3 rounded-full bg-iron/70 px-2.5 py-0.5 font-mono text-[11px] text-white tabular-nums backdrop-blur-sm"
+      >
+      </span>
+    </div>
+
+    {/* Clean Info & Action Below */}
+    <div class="flex flex-col gap-3 p-5 sm:p-6">
+      <div>
+        <p
+          id="lightbox-meta"
+          class="font-mono text-[11px] uppercase tracking-[0.06em] text-brass-ink tabular-nums"
+        >
+        </p>
+        <h2
+          id="lightbox-title"
+          class="mt-1 text-xl font-bold leading-snug tracking-[-0.02em] text-iron sm:text-2xl"
+        >
+        </h2>
+      </div>
+
+      <p id="lightbox-note" class="text-sm leading-relaxed text-iron-muted sm:text-base"></p>
+
+      <div class="pt-2">
+        <a
+          id="lightbox-whatsapp"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track="whatsapp_click"
+          data-track-label="lightbox_inquiry"
+          class="inline-flex min-h-12 w-full items-center justify-center rounded-[3px] bg-whatsapp px-5 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-whatsapp-dark active:scale-[0.985]"
+        >
+          Ask about similar work on WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+{/* 2. Pure Full-Screen Photo-Only Viewer (native phone gallery feel with pinch-to-zoom) */}
+<dialog
+  id="photo-fullscreen"
+  aria-label="Full screen photo viewer"
+  class="fullscreen-dialog fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-hidden border-0 bg-black p-0 text-white backdrop:bg-black"
+>
+  <button
+    id="fs-close"
+    type="button"
+    aria-label="Close full screen photo"
+    class="fixed top-4 right-4 z-30 inline-flex size-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25"
+  >
+    <X class="size-6" aria-hidden="true" />
+  </button>
+
+  <span
+    id="fs-counter"
+    hidden
+    class="pointer-events-none fixed top-5 left-4 z-30 rounded-full bg-white/15 px-3 py-1 font-mono text-xs text-white tabular-nums backdrop-blur-sm"
+  >
+  </span>
+
+  <div
+    id="fs-stage"
+    class="relative flex h-full w-full items-center justify-center overflow-hidden bg-black touch-none select-none"
+  >
+    <img
+      id="fs-image"
+      src=""
+      alt=""
+      draggable="false"
+      class="max-h-full max-w-full object-contain will-change-transform"
+    />
+
+    <button
+      id="fs-prev"
+      type="button"
+      hidden
+      aria-label="Previous photo"
+      class="absolute top-1/2 left-3 z-20 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25"
+    >
+      <ChevronLeft class="size-6" aria-hidden="true" />
+    </button>
+
+    <button
+      id="fs-next"
+      type="button"
+      hidden
+      aria-label="Next photo"
+      class="absolute top-1/2 right-3 z-20 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25"
+    >
+      <ChevronRight class="size-6" aria-hidden="true" />
+    </button>
+  </div>
+</dialog>
+
+<style>
+  .detail-dialog {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 220ms var(--ease-gate),
+      transform 220ms var(--ease-gate),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+  }
+
+  .detail-dialog[open] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    .detail-dialog[open] {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  .fullscreen-dialog {
+    opacity: 0;
+    transition:
+      opacity 180ms ease,
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  .fullscreen-dialog[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .fullscreen-dialog[open] {
+      opacity: 0;
+    }
+  }
+</style>

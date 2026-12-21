@@ -1,0 +1,66 @@
+---
+import GalleryGrid from '../components/GalleryGrid.astro';
+import JaliFrieze from '../components/JaliFrieze.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProjects, getSiteSettings } from '../lib/sanity';
+import { buildGreetingMessage, buildWhatsAppUrl } from '../lib/whatsapp';
+
+const [settings, projects] = await Promise.all([getSiteSettings(), getProjects()]);
+const whatsappHref = buildWhatsAppUrl(
+  settings.whatsappDigits,
+  buildGreetingMessage(settings.businessName),
+);
+
+const pageTitle = `Project Gallery — ${settings.businessName}, Lahore`;
+const pageDescription = `Browse finished steel gates, window grills, stair railings, fiber shades, metal furniture, metal art, and repairs completed across Lahore by ${settings.businessName}.`;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} settings={settings}>
+  <section class="bg-travertine pt-5 pb-2 sm:pt-8 sm:pb-3 lg:pt-12">
+    <div class="mx-auto flex max-w-[1320px] items-baseline justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <div>
+        <h1 class="text-2xl font-bold leading-tight tracking-[-0.03em] text-iron sm:text-4xl lg:text-5xl">
+          Gallery
+        </h1>
+        <p class="mt-2 hidden max-w-xl text-sm leading-relaxed text-iron-muted sm:block sm:text-base">
+          Real completed work built and fitted across Lahore. Tap any photo to view details or ask
+          about similar work on WhatsApp.
+        </p>
+      </div>
+
+      <p class="num-display shrink-0 text-sm font-bold text-brass-ink sm:text-xl">
+        {projects.length} {projects.length === 1 ? 'Work' : 'Works'}
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-travertine pt-2 pb-8 sm:pt-4 sm:pb-12">
+    <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+      <GalleryGrid projects={projects} whatsappDigits={settings.whatsappDigits} />
+    </div>
+  </section>
+
+  <JaliFrieze />
+  <section data-surface="dark" class="on-dark bg-iron py-14 text-surface">
+    <div class="mx-auto flex max-w-[1320px] flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-10">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.1em] text-brass-light">
+          Have a reference photo?
+        </p>
+        <p class="mt-2 text-xl font-bold tracking-[-0.02em] text-surface">
+          Send us your design or space photo for a rough estimate.
+        </p>
+      </div>
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="whatsapp_click"
+        data-track-label="gallery_closing_whatsapp"
+        class="inline-flex min-h-12 shrink-0 items-center justify-center rounded-[2px] bg-whatsapp px-6 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-whatsapp-dark"
+      >
+        Message on WhatsApp
+      </a>
+    </div>
+  </section>
+</BaseLayout>

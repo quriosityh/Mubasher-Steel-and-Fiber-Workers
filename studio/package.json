@@ -1,0 +1,21 @@
+{
+  "name": "papashop-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "export": "sanity dataset export production backup.tar.gz"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanity": "7.1.0",
+    "styled-components": "6.7.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

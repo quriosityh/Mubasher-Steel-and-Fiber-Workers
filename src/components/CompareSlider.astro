@@ -1,0 +1,200 @@
+---
+import type { SanityImage } from '../lib/sanity';
+import { buildImageAttrs } from '../lib/sanity';
+import CrosshairMark from './CrosshairMark.astro';
+import GateElevationSvg from './GateElevationSvg.astro';
+
+interface Props {
+  afterImage?: SanityImage;
+  afterSrc?: string;
+  afterAlt: string;
+  beforeImage?: SanityImage;
+  beforeSrc?: string;
+  beforeAlt?: string;
+  leftLabelOverride?: string;
+  rightLabelOverride?: string;
+  afterFit?: 'cover' | 'contain';
+  beforeFit?: 'cover' | 'contain';
+  caption?: string;
+}
+
+const {
+  afterImage,
+  afterSrc,
+  afterAlt,
+  beforeImage,
+  beforeSrc,
+  beforeAlt = 'Work in progress before finishing',
+  leftLabelOverride,
+  rightLabelOverride,
+  afterFit = 'cover',
+  beforeFit = 'cover',
+  caption,
+} = Astro.props;
+
+const hasRealBefore = Boolean(beforeSrc || beforeImage?.asset);
+const afterAttrs = afterSrc
+  ? { src: afterSrc, srcset: undefined, width: 960, height: 720, alt: afterAlt }
+  : afterImage
+    ? buildImageAttrs(afterImage, afterAlt, 800, 4 / 3)
+    : undefined;
+if (!afterAttrs) {
+  throw new Error('CompareSlider requires either afterSrc or afterImage.');
+}
+const beforeAttrs = beforeSrc
+  ? { src: beforeSrc, srcset: undefined, width: 960, height: 720, alt: beforeAlt }
+  : beforeImage
+    ? buildImageAttrs(beforeImage, beforeAlt, 800, 4 / 3)
+    : undefined;
+
+const leftLabel =
+  leftLabelOverride || (hasRealBefore ? 'Before / In progress' : 'Concept linework');
+const rightLabel = rightLabelOverride || 'Finished build';
+---
+
+<div class="compare-wrapper relative p-3 sm:p-4">
+  {/* Outer drafting crosshairs only (per DESIGN.md) */}
+  <CrosshairMark class="absolute top-0 left-0" />
+  <CrosshairMark class="absolute top-0 right-0" />
+  <CrosshairMark class="absolute bottom-0 left-0" />
+  <CrosshairMark class="absolute right-0 bottom-0" />
+
+  <div
+    data-compare-slider
+    style="--pos: 50%;"
+    class="compare-stage relative aspect-[4/3] w-full overflow-hidden border border-line bg-surface select-none"
+  >
+    {/* Bottom layer: Finished build (unobstructed photo) */}
+    <img
+      src={afterAttrs.src}
+      srcset={afterAttrs.srcset}
+      sizes="(min-width: 1024px) 960px, 100vw"
+      width={afterAttrs.width}
+      height={afterAttrs.height}
+      alt={afterAttrs.alt}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+      class:list={[
+        'block h-full w-full',
+        afterFit === 'contain' ? 'bg-surface object-contain p-2 sm:p-4' : 'object-cover',
+      ]}
+    />
+
+    {/* Top layer: Concept linework OR real before photo, clipped by --pos */}
+    <div class="compare-before absolute inset-0 overflow-hidden" aria-hidden="true">
+      {
+        beforeAttrs ? (
+          <img
+            src={beforeAttrs.src}
+            srcset={beforeAttrs.srcset}
+            sizes="(min-width: 1024px) 960px, 100vw"
+            width={beforeAttrs.width}
+            height={beforeAttrs.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+            class:list={[
+              'block h-full w-full',
+              beforeFit === 'contain' ? 'bg-surface object-contain p-2 sm:p-4' : 'object-cover',
+            ]}
+          />
+        ) : (
+          <GateElevationSvg />
+        )
+      }
+    </div>
+
+    {/* Red-Oxide vertical handle line */}
+    <div
+      class="compare-divider pointer-events-none absolute inset-y-0 z-10 w-[2px] -translate-x-1/2 bg-oxide"
+      aria-hidden="true"
+    >
+      <div class="absolute top-1/2 left-1/2 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[3px] border border-oxide bg-surface text-iron shadow-sm">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          aria-hidden="true"
+        >
+          <path d="M5.5 4L2 8L5.5 12" />
+          <path d="M10.5 4L14 8L10.5 12" />
+        </svg>
+      </div>
+    </div>
+
+    {/* Native range input: full keyboard, drag & tap support, zero scroll-scrubbing */}
+    <label for="compare-slider-range" class="sr-only">
+      Compare {leftLabel} and {rightLabel}
+    </label>
+    <input
+      id="compare-slider-range"
+      data-compare-range
+      type="range"
+      min="0"
+      max="100"
+      value="50"
+      aria-label={`Compare ${leftLabel} and ${rightLabel}`}
+      class="compare-range absolute inset-0 z-20 m-0 h-full w-full cursor-ew-resize opacity-0"
+    />
+  </div>
+
+  {/* Labels strictly outside the image so the finished metalwork stays unobstructed */}
+  <div class="mt-3 flex items-center justify-between gap-4 border-t border-line pt-2.5">
+    <span class="font-mono text-xs uppercase tracking-[0.06em] text-brass-ink">
+      {leftLabel}
+    </span>
+    <span class="font-mono text-xs uppercase tracking-[0.06em] text-iron">
+      {rightLabel}
+    </span>
+  </div>
+  {
+    caption && (
+      <p class="mt-1.5 text-sm leading-relaxed text-iron-muted">{caption}</p>
+    )
+  }
+</div>
+
+<style>
+  .compare-before {
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+
+  .compare-divider {
+    left: var(--pos);
+  }
+
+  .compare-range {
+    touch-action: pan-y;
+  }
+
+  .compare-stage:has(.compare-range:focus-visible) {
+    outline: 2px solid var(--color-oxide);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  function initCompareSliders() {
+    document.querySelectorAll<HTMLElement>('[data-compare-slider]').forEach((stage) => {
+      const range = stage.querySelector<HTMLInputElement>('[data-compare-range]');
+      if (!range || range.dataset.bound) return;
+      range.dataset.bound = 'true';
+
+      const sync = () => {
+        stage.style.setProperty('--pos', `${range.value}%`);
+      };
+
+      sync();
+      range.addEventListener('input', sync);
+      range.addEventListener('change', sync);
+    });
+  }
+
+  initCompareSliders();
+  document.addEventListener('astro:page-load', initCompareSliders);
+</script>

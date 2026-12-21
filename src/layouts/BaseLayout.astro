@@ -1,0 +1,238 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import StickyCtaBar from '../components/StickyCtaBar.astro';
+import type { SiteSettings } from '../lib/sanity';
+import { getOgImageUrl } from '../lib/sanity';
+import { buildGreetingMessage, buildWhatsAppUrl } from '../lib/whatsapp';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  settings: SiteSettings;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const { title, description, settings, ogImage, noindex = false } = Astro.props;
+
+const siteBase = (
+  import.meta.env.PUBLIC_SITE_URL ||
+  Astro.site?.toString() ||
+  'https://example.com'
+).replace(/\/+$/, '');
+const rawPath = Astro.url.pathname;
+const cleanPath = rawPath === '/' ? '' : rawPath.replace(/\/+$/, '');
+const canonicalUrl = `${siteBase}${cleanPath}`;
+const resolvedOgImage = ogImage || getOgImageUrl(settings.heroImage);
+const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim() || '';
+const clarityId = import.meta.env.PUBLIC_CLARITY_ID?.trim() || '';
+
+const whatsappHref = buildWhatsAppUrl(
+  settings.whatsappDigits,
+  buildGreetingMessage(settings.businessName),
+);
+
+// Parse optional "lat,lng" for LocalBusiness geo markup
+let geo: { '@type': 'GeoCoordinates'; latitude: number; longitude: number } | undefined;
+if (settings.mapsCoords) {
+  const parts = settings.mapsCoords.split(',').map((p) => Number.parseFloat(p.trim()));
+  if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+    geo = {
+      '@type': 'GeoCoordinates',
+      latitude: parts[0],
+      longitude: parts[1],
+    };
+  }
+}
+
+const localBusinessSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: settings.businessName,
+  description: settings.tagline || description,
+  url: siteBase,
+  telephone: `+${settings.whatsappDigits}`,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: settings.address,
+    addressLocality: 'Lahore',
+    addressCountry: 'PK',
+  },
+  openingHours: settings.hours,
+};
+
+if (resolvedOgImage) {
+  localBusinessSchema.image = resolvedOgImage;
+}
+const cleanServiceAreas = settings.serviceAreas
+  .map((a) => a.replace(/\[PLACEHOLDER\]\s*/gi, '').trim())
+  .filter(Boolean);
+localBusinessSchema.areaServed = cleanServiceAreas.length > 0 ? cleanServiceAreas : ['Lahore'];
+if (geo) {
+  localBusinessSchema.geo = geo;
+}
+if (settings.mapsUrl) {
+  localBusinessSchema.hasMap = settings.mapsUrl;
+}
+if (settings.googleReviewsUrl) {
+  localBusinessSchema.sameAs = [settings.googleReviewsUrl];
+}
+
+const serializedSchema = JSON.stringify(localBusinessSchema).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={settings.businessName} />
+    {resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+    {resolvedOgImage && <meta property="og:image:width" content="1200" />}
+    {resolvedOgImage && <meta property="og:image:height" content="630" />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
+
+    <meta name="theme-color" content="#eae4da" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.sanity.io" />
+    {rawPath === '/' && (
+      <link
+        rel="preload"
+        as="image"
+        href="/welding-hero-static.webp"
+        fetchpriority="high"
+      />
+    )}
+
+    <script type="application/ld+json" set:html={serializedSchema} />
+
+    <ClientRouter />
+
+    {
+      gaMeasurementId && (
+        <>
+          <script
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaMeasurementId)}`}
+          />
+          <script is:inline define:vars={{ gaMeasurementId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              window.dataLayer.push(arguments);
+            }
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', gaMeasurementId, { send_page_view: false });
+          </script>
+        </>
+      )
+    }
+
+    {
+      clarityId && (
+        <script is:inline define:vars={{ clarityId }}>
+          const loadClarity = () => {
+            if (window.__clarityLoaded) return;
+            window.__clarityLoaded = true;
+            ((c, l, a, r, i, t, y) => {
+              c[a] =
+                c[a] ||
+                function () {
+                  (c[a].q = c[a].q || []).push(arguments);
+                };
+              t = l.createElement(r);
+              t.async = 1;
+              t.src = 'https://www.clarity.ms/tag/' + i;
+              y = l.getElementsByTagName(r)[0];
+              y.parentNode.insertBefore(t, y);
+            })(window, document, 'clarity', 'script', clarityId);
+          };
+          if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(loadClarity, { timeout: 3500 });
+          } else {
+            window.setTimeout(loadClarity, 2500);
+          }
+        </script>
+      )
+    }
+  </head>
+
+  <body
+    data-ga-id={gaMeasurementId}
+    class="flex min-h-dvh flex-col bg-travertine text-iron"
+  >
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[3px] focus:bg-iron focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-surface"
+    >
+      Skip to main content
+    </a>
+
+    <Header businessName={settings.businessName} currentPath={rawPath} />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer settings={settings} whatsappHref={whatsappHref} />
+
+    <StickyCtaBar whatsappHref={whatsappHref} telHref={settings.telHref} />
+
+    <script>
+      import { initAnalytics } from '../lib/analytics';
+
+      function initScrollReveals() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!('IntersectionObserver' in window)) return;
+
+        const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+        if (targets.length === 0) return;
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.remove('is-pending');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -20px 0px' },
+        );
+
+        targets.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.94) {
+            el.classList.add('is-pending');
+            observer.observe(el);
+          }
+        });
+      }
+
+      document.addEventListener('astro:page-load', () => {
+        const gaId = document.body.dataset.gaId || '';
+        initAnalytics(gaId);
+        initScrollReveals();
+      });
+
+      initScrollReveals();
+    </script>
+  </body>
+</html>

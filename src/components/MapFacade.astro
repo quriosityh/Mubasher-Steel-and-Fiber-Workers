@@ -1,0 +1,106 @@
+---
+import { ExternalLink, MapPin } from '@lucide/astro';
+
+interface Props {
+  businessName: string;
+  address: string;
+  mapsUrl?: string;
+  mapsCoords?: string;
+}
+
+const { businessName, address, mapsUrl, mapsCoords } = Astro.props;
+
+// Use exact coordinates if provided; otherwise strip shop/unit prefixes so Google Maps pins cleanly
+const cleanedAddress = address
+  .replace(/shop\s*no\.?\s*\d+\s*,?\s*/gi, '')
+  .replace(/paras building\s*,?\s*/gi, '')
+  .trim();
+const pinQuery = mapsCoords?.trim() || cleanedAddress || `${businessName}, Lahore`;
+const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(pinQuery)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+const externalHref =
+  mapsUrl ||
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    mapsCoords?.trim() || address || `${businessName}, Lahore`,
+  )}`;
+---
+
+<div
+  data-map-facade
+  data-embed-url={embedUrl}
+  data-map-title={`Google Map showing ${businessName} at ${address}`}
+  class="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm"
+>
+  <div
+    data-map-slot
+    class="bg-drafting relative flex aspect-[4/3] w-full flex-col items-center justify-center bg-travertine/70 p-6 text-center sm:aspect-[16/10] lg:flex-1"
+  >
+    {/* Subtle pulsing pin */}
+    <span class="relative flex size-12 items-center justify-center rounded-full bg-oxide/15 text-oxide">
+      <span
+        class="pointer-events-none absolute inset-0 rounded-full bg-oxide/20 motion-safe:animate-ping"
+        style="animation-duration: 2.6s;"
+        aria-hidden="true"
+      >
+      </span>
+      <MapPin class="relative size-6" stroke-width="2" aria-hidden="true" />
+    </span>
+
+    <p class="mt-3 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-brass-ink">
+      Garhi Shahu · Lahore
+    </p>
+    <p class="mt-1.5 max-w-md text-sm font-semibold text-iron sm:text-base">{address}</p>
+
+    <button
+      type="button"
+      data-map-load
+      class="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-iron px-6 text-sm font-semibold text-surface transition-all duration-150 ease-[var(--ease-gate)] hover:bg-iron-soft active:scale-[0.97]"
+    >
+      Tap to Load Map
+    </button>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 sm:px-5">
+    <p class="font-mono text-[10px] uppercase tracking-[0.06em] text-iron-muted sm:text-[11px]">
+      Loads on tap to save mobile data
+    </p>
+    <a
+      href={externalHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-track="directions_click"
+      data-track-label="map_facade_directions"
+      class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line px-3.5 text-xs font-semibold text-iron no-underline transition-colors duration-150 hover:border-iron hover:bg-iron hover:text-surface sm:text-sm"
+    >
+      <span>Open in Maps</span>
+      <ExternalLink class="size-3.5" aria-hidden="true" />
+    </a>
+  </div>
+</div>
+
+<script>
+  function initMapFacades() {
+    document.querySelectorAll<HTMLElement>('[data-map-facade]').forEach((wrapper) => {
+      const btn = wrapper.querySelector<HTMLButtonElement>('[data-map-load]');
+      const slot = wrapper.querySelector<HTMLElement>('[data-map-slot]');
+      if (!btn || !slot || btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', () => {
+        const embedUrl = wrapper.dataset.embedUrl;
+        if (!embedUrl) return;
+        const iframe = document.createElement('iframe');
+        iframe.src = embedUrl;
+        iframe.title = wrapper.dataset.mapTitle || 'Workshop location map';
+        iframe.loading = 'lazy';
+        iframe.referrerPolicy = 'no-referrer-when-downgrade';
+        iframe.allowFullscreen = true;
+        iframe.className = 'block h-full w-full border-0';
+        slot.className = 'relative aspect-[4/3] w-full bg-travertine sm:aspect-[16/10] lg:flex-1';
+        slot.replaceChildren(iframe);
+      });
+    });
+  }
+
+  initMapFacades();
+  document.addEventListener('astro:page-load', initMapFacades);
+</script>

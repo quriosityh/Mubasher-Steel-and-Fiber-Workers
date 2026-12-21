@@ -1,0 +1,454 @@
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/space-mono/latin-400.css";
+@import "@fontsource/space-mono/latin-700.css";
+@import "tailwindcss";
+
+@theme {
+  --color-travertine: #efede8;
+  --color-surface: #f7f5f0;
+  --color-iron: #191716;
+  --color-iron-soft: #262321;
+  --color-iron-muted: #4a443e;
+  --color-line: #d3cec4;
+  --color-line-dark: #3a3532;
+  --color-brass: #6b7280;
+  --color-brass-ink: #4b5563;
+  --color-brass-light: #cbd5e1;
+  --color-oxide: #2e5a88;
+  --color-whatsapp: #0e7c3a;
+  --color-whatsapp-dark: #0b632e;
+  --color-danger: #b91c1c;
+
+  --font-sans: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --ease-gate: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-travertine);
+    color: var(--color-iron);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-travertine);
+    color: var(--color-iron);
+    font-size: 1rem;
+    line-height: 1.58;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-iron);
+    color: var(--color-surface);
+  }
+
+  /* Focus rings: 2px oxide on light surfaces, 2px offset */
+  :focus-visible {
+    outline: 2px solid var(--color-oxide);
+    outline-offset: 2px;
+  }
+
+  /* Focus rings: 2px brass-light on dark Soot Iron surfaces */
+  .on-dark :focus-visible,
+  [data-surface="dark"] :focus-visible {
+    outline-color: var(--color-brass-light);
+  }
+}
+
+/* Subtle architectural drafting grid background (zero KB, pure CSS) */
+.bg-drafting {
+  background-image:
+    linear-gradient(to right, rgba(25, 23, 22, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 23, 22, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Hairline editorial index number */
+.num-display {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Smooth GPU-composited scroll reveal (above-the-fold always stays opacity: 1) */
+[data-reveal] {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 460ms var(--ease-gate),
+    transform 460ms var(--ease-gate);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].is-pending {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* Architectural outlined display text (hero typographic contrast) */
+.text-stroke-brass {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-brass-light);
+}
+
+@media (min-width: 768px) {
+  .text-stroke-brass {
+    -webkit-text-stroke: 2px var(--color-brass-light);
+  }
+}
+
+/* Pure CSS infinite craft marquee (pauses on hover, respects reduced motion) */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: craft-marquee 28s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes craft-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Smooth scroll-driven depth transition between alternating light & dark bands */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .band-transition {
+      animation: band-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+
+    @keyframes band-rise {
+      from {
+        opacity: 0.72;
+        transform: translate3d(0, 26px, 0) scale(0.988);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+  }
+}
+
+/* Curved top lip smoothing light-to-dark section shifts */
+.band-dark-curve {
+  border-top-left-radius: 1.75rem;
+  border-top-right-radius: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .band-dark-curve {
+    border-top-left-radius: 2.5rem;
+    border-top-right-radius: 2.5rem;
+  }
+}
+
+/* Deep forged-black hero canvas matched seamlessly to the welding GIF */
+.hero-steel {
+  background-color: #060504;
+  background-image:
+    radial-gradient(
+      ellipse 70% 66% at 74% 52%,
+      rgba(255, 152, 46, 0.2),
+      rgba(179, 58, 34, 0.08) 46%,
+      transparent 74%
+    ),
+    radial-gradient(ellipse 50% 45% at 18% 84%, rgba(201, 160, 85, 0.06), transparent 65%),
+    linear-gradient(135deg, #0d0a08 0%, #070504 52%, #040303 100%);
+}
+
+/* Feather all 4 edges completely + screen-blend directly onto the hero canvas */
+.weld-visual-mask {
+  mix-blend-mode: screen;
+  -webkit-mask-image:
+    radial-gradient(ellipse 68% 68% at 55% 54%, #000 32%, rgba(0, 0, 0, 0.72) 54%, transparent 92%),
+    linear-gradient(to right, transparent 0%, #000 22%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 18%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 68% 68% at 55% 54%, #000 32%, rgba(0, 0, 0, 0.72) 54%, transparent 92%),
+    linear-gradient(to right, transparent 0%, #000 22%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 18%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Crush near-black GIF background to pure #000 (invisible in screen mode) while boosting molten glow */
+.weld-gif {
+  filter: brightness(1.06) contrast(1.34) saturate(1.28);
+}
+
+/* Breathing warm welding-arc bloom lighting up the entire hero */
+.weld-arc-bloom {
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 200, 0.58) 0%,
+    rgba(255, 168, 52, 0.36) 18%,
+    rgba(218, 96, 26, 0.18) 42%,
+    rgba(179, 58, 34, 0.08) 62%,
+    transparent 80%
+  );
+  animation: arc-flicker 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.weld-room-glow {
+  background: radial-gradient(
+    ellipse 70% 65% at 72% 52%,
+    rgba(255, 152, 48, 0.24) 0%,
+    rgba(201, 120, 40, 0.1) 42%,
+    transparent 74%
+  );
+  animation: room-glow-pulse 4.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes arc-flicker {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.92;
+  }
+  20% {
+    transform: translate(-50%, -50%) scale(1.12);
+    opacity: 1;
+  }
+  34% {
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.78;
+  }
+  52% {
+    transform: translate(-50%, -50%) scale(1.18);
+    opacity: 1;
+  }
+  68% {
+    transform: translate(-50%, -50%) scale(1.02);
+    opacity: 0.86;
+  }
+  84% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 0.98;
+  }
+}
+
+@keyframes room-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  38% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.95;
+  }
+}
+
+/* Brushed polished steel wordmark with moving metallic glint */
+.word-steel {
+  display: inline-block;
+  background-image: linear-gradient(
+    110deg,
+    #8c929a 0%,
+    #dfe4ea 22%,
+    #70767e 40%,
+    #f7f9fc 50%,
+    #9ca3ad 62%,
+    #dfe4ea 82%,
+    #7d838c 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(223, 228, 234, 0.16));
+  animation: metal-glint 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Translucent frosted glass / fiberglass wordmark with subtle sheen */
+.word-fiber {
+  display: inline-block;
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(196, 234, 248, 0.42) 32%,
+    rgba(255, 255, 255, 0.88) 52%,
+    rgba(168, 220, 240, 0.32) 78%,
+    rgba(255, 255, 255, 0.78) 100%
+  );
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(220, 245, 255, 0.65);
+  filter: drop-shadow(0 0 14px rgba(175, 228, 248, 0.28));
+  animation: glass-sheen 7.5s ease-in-out infinite alternate;
+}
+
+@keyframes metal-glint {
+  0% {
+    background-position: 120% 0;
+  }
+  55%,
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@keyframes glass-sheen {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+/* Precision masked entrance for hero typography (not generic fade-in) */
+.hero-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  animation: hero-enter 680ms var(--ease-gate) var(--h-delay, 0ms) forwards;
+}
+
+@keyframes hero-enter {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Responsive scale for spark travel distance so mobile sparks match GIF proportions */
+.weld-spark-layer {
+  --spark-scale: 0.42;
+}
+
+@media (min-width: 640px) {
+  .weld-spark-layer {
+    --spark-scale: 0.62;
+  }
+}
+
+@media (min-width: 1024px) {
+  .weld-spark-layer {
+    --spark-scale: 0.82;
+  }
+}
+
+/* Looping glowing spark streaks radiating from the exact welding arc point */
+.weld-spark {
+  position: absolute;
+  left: 59%;
+  top: 64%;
+  width: calc(var(--len, 22px) * var(--spark-scale, 1));
+  height: 2px;
+  border-radius: 9999px;
+  transform-origin: left center;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 130, 30, 0) 0%,
+    rgba(255, 168, 52, 0.85) 45%,
+    rgba(255, 248, 220, 1) 100%
+  );
+  box-shadow:
+    0 0 8px rgba(255, 166, 52, 0.9),
+    0 0 14px rgba(255, 110, 20, 0.55);
+  opacity: 0;
+  animation: spark-fly var(--dur, 1.4s) cubic-bezier(0.16, 0.72, 0.3, 1) var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes spark-fly {
+  0% {
+    transform: rotate(var(--ang, -145deg)) translate3d(4px, 0, 0) scaleX(0.35);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotate(var(--ang, -145deg))
+      translate3d(
+        calc(var(--dist, 150px) * var(--spark-scale, 1)),
+        calc(var(--drop, 18px) * var(--spark-scale, 1)),
+        0
+      )
+      scaleX(1.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal].is-pending {
+    opacity: 1;
+    transform: none;
+  }
+
+  .marquee-track,
+  .weld-arc-bloom,
+  .weld-room-glow,
+  .weld-spark,
+  .word-steel,
+  .word-fiber,
+  .hero-reveal {
+    animation: none;
+  }
+
+  .hero-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .weld-spark {
+    display: none;
+  }
+}
+
+/* Reduced motion opt-out */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: accessibility override must beat utility classes */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: accessibility override must beat utility classes */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: accessibility override must beat utility classes */
+    transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: accessibility override must beat utility classes */
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle Astro ClientRouter crossfade using the locked gate easing */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-gate);
+}

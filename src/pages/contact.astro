@@ -1,0 +1,141 @@
+---
+import { Clock, ExternalLink, MapPin, Phone } from '@lucide/astro';
+import MapFacade from '../components/MapFacade.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSiteSettings } from '../lib/sanity';
+import { buildGreetingMessage, buildWhatsAppUrl } from '../lib/whatsapp';
+
+const settings = await getSiteSettings();
+const fullName = 'Mubasher Steel and Fiber Workers';
+const whatsappHref = buildWhatsAppUrl(settings.whatsappDigits, buildGreetingMessage(fullName));
+const directionsHref =
+  settings.mapsUrl ||
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    settings.mapsCoords || settings.address || `${fullName}, Lahore`,
+  )}`;
+
+const pageTitle = `Contact & Quote — ${fullName}, Lahore`;
+const pageDescription = `Call, visit, or send quote details on WhatsApp to ${fullName} in Lahore. View workshop hours, directions, and request an estimate.`;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} settings={settings}>
+  {/* Seamless compact header */}
+  <section class="bg-travertine pt-5 pb-3 sm:pt-8 sm:pb-4 lg:pt-12">
+    <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+      <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-brass-ink">
+        Garhi Shahu · Serving Full Lahore
+      </p>
+      <h1 class="mt-1 text-2xl font-bold leading-tight tracking-[-0.03em] text-iron sm:text-4xl lg:text-5xl">
+        Contact &amp; Quote
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-iron-muted sm:text-base">
+        Call or WhatsApp us directly, visit our workshop, or fill in the quick form below for an
+        estimate.
+      </p>
+    </div>
+  </section>
+
+  {/* Rounded Contact Card + Map Facade */}
+  <section class="bg-travertine pt-3 pb-10 sm:pt-4 sm:pb-14">
+    <div class="mx-auto grid max-w-[1320px] gap-4 px-4 sm:px-6 lg:grid-cols-12 lg:items-stretch lg:gap-6 lg:px-10">
+      <div
+        data-surface="dark"
+        class="on-dark flex flex-col justify-between gap-6 rounded-2xl border border-line-dark bg-iron p-5 text-surface shadow-sm sm:p-8 lg:col-span-5"
+      >
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-brass-light">
+            Direct Contact
+          </p>
+          <h2 class="mt-1.5 text-xl font-bold leading-snug tracking-[-0.02em] text-surface sm:text-2xl">
+            {fullName}
+          </h2>
+
+          <ul class="mt-5 space-y-4 text-sm">
+            <li class="flex items-start gap-3">
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-line-dark bg-iron-soft text-brass-light">
+                <MapPin class="size-4" aria-hidden="true" />
+              </span>
+              <span class="pt-1 text-surface/95">{settings.address}</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-line-dark bg-iron-soft text-brass-light">
+                <Clock class="size-4" aria-hidden="true" />
+              </span>
+              <span class="font-mono text-xs text-brass-light">{settings.hours}</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-line-dark bg-iron-soft text-brass-light">
+                <Phone class="size-4" aria-hidden="true" />
+              </span>
+              <a
+                href={settings.telHref}
+                data-track="call_click"
+                data-track-label="contact_card_call"
+                class="inline-flex min-h-10 items-center text-base font-semibold text-surface underline decoration-brass-light/50 underline-offset-4 hover:text-brass-light"
+              >
+                {settings.phone}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="flex flex-col gap-2.5 border-t border-line-dark pt-5">
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="whatsapp_click"
+            data-track-label="contact_card_whatsapp"
+            class="inline-flex min-h-12 items-center justify-center rounded-full bg-whatsapp px-5 text-sm font-semibold text-white no-underline transition-all duration-150 hover:bg-whatsapp-dark active:scale-[0.985]"
+          >
+            WhatsApp: {settings.whatsapp}
+          </a>
+
+          <a
+            href={directionsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="directions_click"
+            data-track-label="contact_card_directions"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line-dark bg-iron-soft px-5 text-sm font-semibold text-brass-light no-underline transition-colors duration-150 hover:border-brass-light"
+          >
+            <span>Open in Google Maps</span>
+            <ExternalLink class="size-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <MapFacade
+          businessName={fullName}
+          address={settings.address}
+          mapsUrl={settings.mapsUrl}
+          mapsCoords={settings.mapsCoords}
+        />
+      </div>
+    </div>
+  </section>
+
+  {/* Quote Form (#quote) */}
+  <section id="quote" data-reveal class="scroll-mt-20 border-t border-line bg-surface py-10 sm:py-14 lg:py-16">
+    <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+      <div class="mx-auto max-w-3xl">
+        <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-brass-ink">
+          Fast Estimate
+        </p>
+        <h2 class="mt-1.5 text-xl font-bold leading-tight tracking-[-0.025em] text-iron sm:text-3xl">
+          Request a Quote on WhatsApp
+        </h2>
+        <p class="mt-1.5 text-sm leading-relaxed text-iron-muted sm:text-base">
+          Tell us what you need and your area in Lahore. Submitting builds a clean WhatsApp message
+          for you to send along with a photo.
+        </p>
+
+        <div class="mt-5 sm:mt-6">
+          <QuoteForm whatsappDigits={settings.whatsappDigits} />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

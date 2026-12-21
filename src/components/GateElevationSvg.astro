@@ -1,0 +1,100 @@
+---
+/**
+ * Stylized Blueprint Ink (#10253F) gate elevation linework.
+ * Used as the default "Concept linework" layer inside CompareSlider when no
+ * real `beforeImage` has been uploaded yet. Contains zero fake dimensions.
+ */
+---
+
+<div
+  class="flex h-full w-full items-center justify-center bg-[#f4efe6] p-6 sm:p-10"
+  aria-hidden="true"
+>
+  <svg
+    viewBox="0 0 480 360"
+    fill="none"
+    stroke="#10253F"
+    class="h-full w-full max-w-[460px]"
+  >
+    {/* Subtle drafting grid */}
+    <g stroke="#10253F" stroke-opacity="0.12" stroke-width="0.75">
+      <line x1="0" y1="60" x2="480" y2="60" />
+      <line x1="0" y1="120" x2="480" y2="120" />
+      <line x1="0" y1="180" x2="480" y2="180" />
+      <line x1="0" y1="240" x2="480" y2="240" />
+      <line x1="0" y1="300" x2="480" y2="300" />
+      <line x1="80" y1="0" x2="80" y2="360" />
+      <line x1="160" y1="0" x2="160" y2="360" />
+      <line x1="240" y1="0" x2="240" y2="360" />
+      <line x1="320" y1="0" x2="320" y2="360" />
+      <line x1="400" y1="0" x2="400" y2="360" />
+    </g>
+
+    {/* Ground datum line */}
+    <line x1="16" y1="312" x2="464" y2="312" stroke-width="1.5" />
+
+    {/* Outer stone pillars */}
+    <rect x="34" y="48" width="28" height="264" stroke-width="1.5" />
+    <rect x="418" y="48" width="28" height="264" stroke-width="1.5" />
+    <rect x="28" y="40" width="40" height="8" stroke-width="1.25" />
+    <rect x="412" y="40" width="40" height="8" stroke-width="1.25" />
+
+    {/* Main double gate frame */}
+    <rect x="68" y="66" width="168" height="240" stroke-width="2" />
+    <rect x="244" y="66" width="168" height="240" stroke-width="2" />
+
+    {/* Lower solid steel panels */}
+    <rect x="80" y="218" width="144" height="76" stroke-width="1.25" />
+    <rect x="256" y="218" width="144" height="76" stroke-width="1.25" />
+    <line x1="80" y1="256" x2="224" y2="256" stroke-width="0.9" stroke-dasharray="4 4" />
+    <line x1="256" y1="256" x2="400" y2="256" stroke-width="0.9" stroke-dasharray="4 4" />
+
+    {/* Upper vertical slats */}
+    <g stroke-width="1">
+      <line x1="94" y1="78" x2="94" y2="206" />
+      <line x1="114" y1="78" x2="114" y2="206" />
+      <line x1="134" y1="78" x2="134" y2="206" />
+      <line x1="154" y1="78" x2="154" y2="206" />
+      <line x1="174" y1="78" x2="174" y2="206" />
+      <line x1="194" y1="78" x2="194" y2="206" />
+      <line x1="214" y1="78" x2="214" y2="206" />
+
+      <line x1="266" y1="78" x2="266" y2="206" />
+      <line x1="286" y1="78" x2="286" y2="206" />
+      <line x1="306" y1="78" x2="306" y2="206" />
+      <line x1="326" y1="78" x2="326" y2="206" />
+      <line x1="346" y1="78" x2="346" y2="206" />
+      <line x1="366" y1="78" x2="366" y2="206" />
+      <line x1="386" y1="78" x2="386" y2="206" />
+    </g>
+
+    {/* Subtle geometric center accent echo */}
+    <g stroke-width="1.25">
+      <rect x="80" y="78" width="144" height="128" />
+      <rect x="256" y="78" width="144" height="128" />
+      <path d="M152 106L182 142L152 178L122 142Z" />
+      <path d="M328 106L358 142L328 178L298 142Z" />
+    </g>
+
+    {/* Center latch handles */}
+    <rect x="226" y="164" width="5" height="36" stroke-width="1.25" />
+    <rect x="249" y="164" width="5" height="36" stroke-width="1.25" />
+
+    {/* Hinge ticks */}
+    <rect x="62" y="96" width="6" height="16" stroke-width="1" />
+    <rect x="62" y="268" width="6" height="16" stroke-width="1" />
+    <rect x="412" y="96" width="6" height="16" stroke-width="1" />
+    <rect x="412" y="268" width="6" height="16" stroke-width="1" />
+
+    {/* Stylized centerline axis (no dimensions) */}
+    <line
+      x1="240"
+      y1="26"
+      x2="240"
+      y2="334"
+      stroke-width="0.9"
+      stroke-dasharray="6 4 2 4"
+      stroke-opacity="0.55"
+    />
+  </svg>
+</div>

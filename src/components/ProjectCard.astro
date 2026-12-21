@@ -1,0 +1,121 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { getCategoryMeta } from '../lib/categories';
+import type { Project } from '../lib/sanity';
+import { buildImageAttrs } from '../lib/sanity';
+
+interface Props {
+  project: Project;
+  code?: string;
+  interactive?: boolean;
+  priority?: boolean;
+  featured?: boolean;
+}
+
+const { project, interactive = false, priority = false, featured = false } = Astro.props;
+const fallbackAlt = project.area
+  ? `${project.title} — ${project.area}`
+  : `${project.title} — Lahore metalwork`;
+const img = buildImageAttrs(project.coverImage, fallbackAlt, featured ? 960 : 640, 4 / 3);
+const categoryMeta = getCategoryMeta(project.category);
+const fullImageHref = buildImageAttrs(project.coverImage, project.title, 1280).src;
+const metaLine = [categoryMeta.shortLabel, project.area, project.year].filter(Boolean).join(' · ');
+---
+
+<article
+  data-project-card
+  data-category={project.category}
+  data-reveal
+  class:list={[
+    'project-card group flex flex-col bg-transparent',
+    featured && 'sm:col-span-2 lg:col-span-2',
+  ]}
+>
+  {
+    interactive ? (
+      <a
+        href={fullImageHref}
+        data-lightbox-trigger
+        data-project-id={project._id}
+        data-project-title={project.title}
+        data-project-area={project.area ?? ''}
+        data-project-year={project.year ? String(project.year) : ''}
+        data-project-category={categoryMeta.label}
+        data-project-note={project.note ?? ''}
+        class="block overflow-hidden bg-surface/60 transition-transform duration-200 ease-[var(--ease-gate)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oxide"
+      >
+        <div class="aspect-[4/3] w-full overflow-hidden">
+          <img
+            src={img.src}
+            srcset={img.srcset}
+            sizes={
+              featured
+                ? '(min-width: 1024px) 800px, 100vw'
+                : '(min-width: 1024px) 420px, (min-width: 640px) 48vw, 100vw'
+            }
+            width={img.width}
+            height={img.height}
+            alt={img.alt}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : 'auto'}
+            decoding="async"
+            class="block h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-gate)] group-hover:scale-[1.035]"
+          />
+        </div>
+      </a>
+    ) : (
+      <a
+        href={`/gallery?category=${project.category}`}
+        class="block overflow-hidden bg-surface/60 transition-transform duration-200 ease-[var(--ease-gate)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oxide"
+      >
+        <div class="aspect-[4/3] w-full overflow-hidden">
+          <img
+            src={img.src}
+            srcset={img.srcset}
+            sizes={
+              featured
+                ? '(min-width: 1024px) 800px, 100vw'
+                : '(min-width: 1024px) 420px, (min-width: 640px) 48vw, 100vw'
+            }
+            width={img.width}
+            height={img.height}
+            alt={img.alt}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : 'auto'}
+            decoding="async"
+            class="block h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-gate)] group-hover:scale-[1.035]"
+          />
+        </div>
+      </a>
+    )
+  }
+
+  <div class="flex items-start justify-between gap-3 border-b border-line/80 pt-3 pb-3.5">
+    <div class="min-w-0">
+      <p class="font-mono text-[11px] uppercase tracking-[0.06em] text-brass-ink tabular-nums">
+        {metaLine}
+      </p>
+      <h3
+        class:list={[
+          'mt-1 font-semibold leading-snug tracking-[-0.015em] text-iron transition-colors duration-150 group-hover:text-brass-ink',
+          featured ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg',
+        ]}
+      >
+        {project.title}
+      </h3>
+    </div>
+
+    <ArrowUpRight
+      class="mt-1 size-4 shrink-0 text-iron-muted transition-transform duration-200 ease-[var(--ease-gate)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-oxide"
+      aria-hidden="true"
+    />
+  </div>
+</article>
+
+<style>
+  .project-card {
+    transition:
+      opacity 220ms var(--ease-gate),
+      transform 220ms var(--ease-gate);
+  }
+</style>

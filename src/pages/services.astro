@@ -1,0 +1,206 @@
+---
+import {
+  Armchair,
+  ArrowUpRight,
+  DoorClosed,
+  Fence,
+  Grid2x2,
+  Sparkles,
+  SunMedium,
+  Wrench,
+} from '@lucide/astro';
+import JaliFrieze from '../components/JaliFrieze.astro';
+import ProcessTimeline from '../components/ProcessTimeline.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSiteSettings } from '../lib/sanity';
+import { buildGreetingMessage, buildWhatsAppUrl } from '../lib/whatsapp';
+
+const settings = await getSiteSettings();
+const whatsappHref = buildWhatsAppUrl(
+  settings.whatsappDigits,
+  buildGreetingMessage(settings.businessName),
+);
+
+const serviceIcons: Record<string, typeof DoorClosed> = {
+  gates: DoorClosed,
+  'grills-windows': Grid2x2,
+  'railings-stairs': Fence,
+  shades: SunMedium,
+  furniture: Armchair,
+  repairs: Wrench,
+  'art-decor': Sparkles,
+};
+
+const serviceCopyFallback: Record<string, string> = {
+  gates:
+    'Sliding, double-leaf, and modern CNC main gates built with heavy-gauge steel and smooth alignment.',
+  'grills-windows':
+    'Strong safety grills, balcony enclosures, and clean window frames welded to your exact opening.',
+  'railings-stairs':
+    'Staircase and balcony railings in steel or stainless steel with neat joints and sturdy mounting.',
+  shades:
+    'Fiberglass, car parking, porch, and outdoor shades fitted to handle Lahore sun and rain.',
+  furniture:
+    'Custom metal bed frames, tables, racks, and display stands built for homes, offices, and shops.',
+  repairs:
+    'Fast on-site welding, hinge replacement, lock fitting, gate re-alignment, and reinforcement work.',
+  'art-decor':
+    'Custom wall art, decorative jali panels, laser-cut screens, and feature pieces made to order.',
+};
+
+const pageTitle = `Services & Process — ${settings.businessName}, Lahore`;
+const pageDescription = `Explore custom steel gates, grills, railings, fiber shades, furniture, metal art, and repair services in Lahore, our 7-step process, and what affects project pricing.`;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} settings={settings}>
+  {/* Compact seamless header */}
+  <section class="bg-travertine pt-5 pb-3 sm:pt-8 sm:pb-4 lg:pt-12">
+    <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+      <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-brass-ink">
+        What We Build · Lahore
+      </p>
+      <h1 class="mt-1 text-2xl font-bold leading-tight tracking-[-0.03em] text-iron sm:text-4xl lg:text-5xl">
+        Services &amp; Process
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-iron-muted sm:text-base">
+        Custom metalwork and fiber shades for homes, architects, offices, schools, and shops across
+        Lahore.
+      </p>
+    </div>
+  </section>
+
+  {/* Compact, tactile service cards grid */}
+  <section class="bg-travertine pt-3 pb-10 sm:pt-4 sm:pb-14">
+    <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+        {
+          settings.services.map((service) => {
+            const rawSummary = service.summary?.trim() || '';
+            const summary =
+              !rawSummary || rawSummary.startsWith('[PLACEHOLDER]')
+                ? (serviceCopyFallback[service.categoryKey] ??
+                  'Custom metalwork built to your exact measurements and finished in Lahore.')
+                : rawSummary;
+
+            const Icon = serviceIcons[service.categoryKey] ?? Wrench;
+
+            return (
+              <a
+                href={`/gallery?category=${service.categoryKey}`}
+                class="service-card group flex flex-col justify-between rounded-[4px] border border-line bg-surface p-4 text-iron no-underline transition-all duration-250 ease-[var(--ease-gate)] hover:-translate-y-0.5 hover:border-iron hover:shadow-sm active:scale-[0.985] sm:p-5"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="inline-flex size-9 items-center justify-center rounded-[3px] border border-line bg-travertine/70 text-iron transition-colors duration-200 group-hover:border-oxide group-hover:bg-oxide group-hover:text-white">
+                      <Icon class="size-4" stroke-width="2" aria-hidden="true" />
+                    </span>
+                    <ArrowUpRight
+                      class="size-4 text-iron-muted transition-all duration-200 ease-[var(--ease-gate)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-oxide"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h2 class="mt-2.5 text-base font-bold tracking-[-0.015em] text-iron sm:text-lg">
+                    {service.title}
+                  </h2>
+                  <p class="mt-1.5 text-sm leading-relaxed text-iron-muted">{summary}</p>
+                </div>
+
+                <span class="mt-4 inline-flex items-center font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-brass-ink transition-colors duration-200 group-hover:text-iron">
+                  See projects
+                </span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* Animated 01-07 Step-by-Step Timeline */}
+  {
+    settings.processSteps.length > 0 && (
+      <section class="border-y border-line bg-surface py-10 sm:py-14 lg:py-16">
+        <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+          <div class="mx-auto max-w-2xl lg:text-center">
+            <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-brass-ink">
+              Step by Step
+            </p>
+            <h2 class="mt-1.5 text-xl font-bold leading-tight tracking-[-0.025em] text-iron sm:text-3xl">
+              From rough estimate to installation
+            </h2>
+          </div>
+
+          <div class="mx-auto mt-6 max-w-3xl sm:mt-8">
+            <ProcessTimeline steps={settings.processSteps} />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* Compact Pricing Factors (no public prices) */}
+  <section class="bg-travertine py-10 sm:py-14">
+    <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+      <div class="max-w-2xl">
+        <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-brass-ink">
+          Honest Pricing
+        </p>
+        <h2 class="mt-1.5 text-xl font-bold leading-tight tracking-[-0.025em] text-iron sm:text-3xl">
+          What affects the price
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-iron-muted sm:text-base">
+          Steel and material rates move regularly, so we quote after seeing your size, design, and
+          photo.
+        </p>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {
+          settings.pricingFactors.map((factor, index) => (
+            <div class="rounded-[4px] border border-line bg-surface p-3.5 transition-colors duration-200 hover:border-brass sm:p-4">
+              <p class="font-mono text-[11px] font-bold text-brass-ink tabular-nums">
+                {String(index + 1).padStart(2, '0')}
+              </p>
+              <h3 class="mt-1.5 text-sm font-bold text-iron sm:text-base">{factor.title}</h3>
+              <p class="mt-1 text-xs leading-relaxed text-iron-muted sm:text-sm">
+                {factor.description}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <JaliFrieze />
+  <section data-surface="dark" class="on-dark bg-iron py-10 text-surface sm:py-12">
+    <div class="mx-auto flex max-w-[1320px] flex-col gap-5 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-10">
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-brass-light">
+          Ready for an estimate?
+        </p>
+        <p class="mt-1 text-lg font-bold tracking-[-0.02em] text-surface sm:text-xl">
+          Send a quick quote request or message us on WhatsApp.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2.5 sm:flex-row">
+        <a
+          href="/contact#quote"
+          class="inline-flex min-h-11 items-center justify-center rounded-[3px] border border-brass-light bg-iron-soft px-5 text-sm font-semibold text-surface no-underline transition-colors duration-150 hover:border-surface"
+        >
+          Quote Form
+        </a>
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track="whatsapp_click"
+          data-track-label="services_closing_whatsapp"
+          class="inline-flex min-h-11 items-center justify-center rounded-[3px] bg-whatsapp px-5 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-whatsapp-dark"
+        >
+          WhatsApp Us
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
