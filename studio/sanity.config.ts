@@ -11,7 +11,7 @@ const singletonTypes = new Set(['siteSettings']);
 
 export default defineConfig({
   name: 'default',
-  title: 'Mubasher Steel and Fiber Workers',
+  title: 'Mubasher Steel and Fiber Works',
   projectId,
   dataset,
   plugins: [structureTool({ structure })],

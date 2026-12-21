@@ -18,7 +18,7 @@ import { buildImageAttrs, getSiteSettings, getTestimonials } from '../lib/sanity
 import { buildGreetingMessage, buildWhatsAppUrl } from '../lib/whatsapp';
 
 const [settings, testimonials] = await Promise.all([getSiteSettings(), getTestimonials()]);
-const fullName = 'Mubasher Steel and Fiber Workers';
+const fullName = 'Mubasher Steel and Fiber Works';
 const whatsappHref = buildWhatsAppUrl(settings.whatsappDigits, buildGreetingMessage(fullName));
 
 const ownerImg = settings.ownerPhoto
