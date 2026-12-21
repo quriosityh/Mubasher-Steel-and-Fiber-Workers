@@ -65,6 +65,59 @@ test.describe('Phase 2 mobile smoke tests (390×844)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('pages expose unique SEO metadata and valid LocalBusiness JSON-LD', async ({ page }) => {
+    const titles = new Set<string>();
+
+    for (const route of PAGES) {
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+
+      const title = await page.title();
+      const description = await page.locator('meta[name="description"]').getAttribute('content');
+      const robotsMeta = page.locator('meta[name="robots"]');
+      const robots =
+        (await robotsMeta.count()) > 0 ? await robotsMeta.getAttribute('content') : null;
+      const canonical = page.locator('link[rel="canonical"]');
+      const schemaText = await page.locator('script[type="application/ld+json"]').textContent();
+
+      expect(title.length).toBeGreaterThan(0);
+      expect(titles.has(title)).toBe(false);
+      titles.add(title);
+      expect(description?.length).toBeGreaterThan(0);
+      expect(description).not.toContain('[PLACEHOLDER]');
+
+      if (robots?.includes('noindex')) {
+        await expect(canonical).toHaveCount(0);
+      } else {
+        const canonicalHref = await canonical.getAttribute('href');
+        expect(canonicalHref).not.toBeNull();
+        expect(new URL(canonicalHref ?? '').pathname).toBe(route);
+      }
+
+      const schema = JSON.parse(schemaText ?? '{}');
+      expect(schema['@type']).toBe('LocalBusiness');
+      expect(schema.telephone).toMatch(/^\+\d+$/);
+      if (schema.openingHours) {
+        expect(schema.openingHours[0]).toMatch(/^[A-Z][a-z]-[A-Z][a-z] \d{2}:\d{2}-\d{2}:\d{2}$/);
+      }
+    }
+  });
+
+  test('robots.txt and page indexing follow the configured indexing mode', async ({ page }) => {
+    const response = await page.request.get('/robots.txt');
+    expect(response.ok()).toBe(true);
+
+    const robots = await response.text();
+    if (robots.includes('Sitemap:')) {
+      expect(robots).toContain('sitemap-index.xml');
+    } else {
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        'content',
+        'noindex, nofollow',
+      );
+    }
+  });
+
   test('gallery filter updates aria-pressed, live count, and ?category= URL', async ({ page }) => {
     await page.goto('/gallery', { waitUntil: 'domcontentloaded' });
 

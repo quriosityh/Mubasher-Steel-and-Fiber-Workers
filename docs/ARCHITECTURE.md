@@ -129,8 +129,11 @@ Designed to hit **Lighthouse mobile 90+** on Home, Gallery, and Contact on mid/l
 
 ### SEO & WhatsApp Link Previews
 - Single `siteSettings` source feeds visible Contact/Footer NAP **and** `LocalBusiness` JSON-LD so data cannot drift from Google Business Profile.
-- Every page sets `<title>`, `<meta name="description">`, canonical URL, and Open Graph tags (`og:title`, `og:description`, `og:image`, `og:url`). A crisp `1200x630` `og:image` from Sanity makes shared links in WhatsApp groups look trustworthy (key for Lahore referrals and architects).
-- `public/robots.txt` + `@astrojs/sitemap` pointing to the canonical domain.
+- Every page sets `<title>`, `<meta name="description">`, and Open Graph tags (`og:title`, `og:description`, `og:image`, `og:url`). Indexable production pages also set a canonical URL; 404 and explicitly disabled preview builds are `noindex` and omit the canonical. A crisp `1200x630` `og:image` from Sanity makes shared links in WhatsApp groups look trustworthy (key for Lahore referrals and architects).
+- `src/pages/robots.txt.ts` + `@astrojs/sitemap` pointing to the configured canonical domain.
+  Production builds require an HTTPS `PUBLIC_SITE_URL`; `PUBLIC_SITE_INDEXING=false` marks temporary
+  preview builds `noindex` and omits the sitemap reference. Cloudflare-hosted URLs can be canonical
+  production URLs when configured as the primary site.
 
 ---
 

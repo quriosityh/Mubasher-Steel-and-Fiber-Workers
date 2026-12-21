@@ -77,9 +77,9 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: 'yearsInBusiness',
-      title: 'Years in Business (optional)',
+      title: 'Years of Metalworking Experience',
       type: 'number',
-      description: 'Leave blank until confirmed by the owner.',
+      description: 'Update this confirmed figure as the team gains experience.',
       validation: (rule) => rule.integer().min(1).max(150),
     }),
     defineField({

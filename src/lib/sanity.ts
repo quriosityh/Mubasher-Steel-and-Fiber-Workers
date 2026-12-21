@@ -82,7 +82,7 @@ export interface SiteSettings {
   mapsCoords?: string;
   hours: string;
   serviceAreas: string[];
-  yearsInBusiness?: number;
+  yearsInBusiness: number;
   heroImage: SanityImage;
   ownerPhoto?: SanityImage;
   workshopPhoto?: SanityImage;
@@ -244,7 +244,7 @@ export function validateSiteSettings(raw: RawSiteSettings | null): SiteSettings 
     mapsCoords: raw.mapsCoords?.trim(),
     hours,
     serviceAreas: (raw.serviceAreas || []).filter((area) => area.trim().length > 0),
-    yearsInBusiness: raw.yearsInBusiness,
+    yearsInBusiness: raw.yearsInBusiness ?? 32,
     heroImage,
     ownerPhoto: hasImageAsset(raw.ownerPhoto) ? raw.ownerPhoto : undefined,
     workshopPhoto: hasImageAsset(raw.workshopPhoto) ? raw.workshopPhoto : undefined,

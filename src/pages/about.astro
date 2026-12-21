@@ -19,6 +19,7 @@ import { buildGreetingMessage, buildWhatsAppUrl } from '../lib/whatsapp';
 
 const [settings, testimonials] = await Promise.all([getSiteSettings(), getTestimonials()]);
 const fullName = 'Mubasher Steel and Fiber Works';
+const yearsInBusiness = settings.yearsInBusiness;
 const whatsappHref = buildWhatsAppUrl(settings.whatsappDigits, buildGreetingMessage(fullName));
 
 const ownerImg = settings.ownerPhoto
@@ -69,6 +70,14 @@ const standards = [
 
 const quickFacts = [
   {
+    Icon: Award,
+    label: 'Experience',
+    value: `${yearsInBusiness} years`,
+    tone: 'bg-surface text-iron border-line hover:border-brass',
+    labelTone: 'text-brass-ink',
+    iconTone: 'bg-brass/12 text-brass-ink border-brass/30',
+  },
+  {
     Icon: Store,
     label: 'Shop',
     value: 'Owner-Led',
@@ -103,7 +112,7 @@ const quickFacts = [
 ];
 
 const pageTitle = `About Us — ${fullName}, Lahore`;
-const pageDescription = `Meet ${fullName} — an owner-led metalwork and fiberglass workshop in Garhi Shahu, Lahore. Custom gates, grills, railings, shades, furniture, and repairs.`;
+const pageDescription = `Meet ${fullName} — an owner-led metalwork and fiberglass workshop in Garhi Shahu, Lahore, with ${yearsInBusiness} years of experience. Custom gates, grills, railings, shades, furniture, and repairs.`;
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} settings={settings}>
@@ -127,7 +136,7 @@ const pageDescription = `Meet ${fullName} — an owner-led metalwork and fibergl
   {/* Clean rounded capsule bar — sleek, balanced, zero overlapping */}
   <section class="bg-travertine pb-6 sm:pb-10">
     <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-      <div class="grid grid-cols-2 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm sm:grid-cols-4 sm:rounded-full">
+      <div class="grid grid-cols-2 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm sm:grid-cols-5 sm:rounded-full">
         {
           quickFacts.map(({ Icon, label, value, iconTone }, idx) => (
             <div

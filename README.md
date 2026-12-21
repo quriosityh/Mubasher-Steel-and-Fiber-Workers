@@ -32,7 +32,12 @@ Keep these accounts with the owner or an approved family administrator:
 - Microsoft Clarity
 - WhatsApp Business
 
-Before launch, replace the example `PUBLIC_SITE_URL` and the example sitemap URL in `public/robots.txt`.
+Production builds require `PUBLIC_SITE_URL` to be the final HTTPS site origin (for example,
+`https://your-domain.pk`). The build rejects the example domain. Astro generates `robots.txt` and
+the sitemap URL from this value. A Cloudflare `workers.dev` or `pages.dev` URL can be the primary
+site URL; set `PUBLIC_SITE_INDEXING=true` so it can be indexed. Set it to `false` only for temporary
+preview deployments that should be `noindex` and omit the sitemap reference. After attaching a
+custom domain, configure a Cloudflare redirect from the old URL to the custom domain.
 
 ## Renewal and review dates
 

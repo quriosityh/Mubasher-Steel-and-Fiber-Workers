@@ -21,8 +21,10 @@ const { title, description, settings, ogImage, noindex = false } = Astro.props;
 const siteBase = (
   import.meta.env.PUBLIC_SITE_URL ||
   Astro.site?.toString() ||
-  'https://example.com'
+  'http://localhost:4321'
 ).replace(/\/+$/, '');
+const indexingEnabled = import.meta.env.PUBLIC_SITE_INDEXING?.trim().toLowerCase() !== 'false';
+const shouldNoindex = noindex || !indexingEnabled;
 const rawPath = Astro.url.pathname;
 const cleanPath = rawPath === '/' ? '' : rawPath.replace(/\/+$/, '');
 const canonicalUrl = `${siteBase}${cleanPath}`;
@@ -52,17 +54,37 @@ const localBusinessSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
   name: settings.businessName,
-  description: settings.tagline || description,
+  description:
+    settings.tagline && !settings.tagline.includes('[PLACEHOLDER]')
+      ? settings.tagline
+      : description,
   url: siteBase,
-  telephone: `+${settings.whatsappDigits}`,
-  address: {
+  telephone: settings.telHref.replace(/^tel:/, ''),
+};
+
+if (settings.address && !settings.address.includes('[PLACEHOLDER]')) {
+  localBusinessSchema.address = {
     '@type': 'PostalAddress',
     streetAddress: settings.address,
     addressLocality: 'Lahore',
     addressCountry: 'PK',
-  },
-  openingHours: settings.hours,
-};
+  };
+}
+
+const openingHoursMatch = settings.hours.match(
+  /^(Mon|Monday)\s*-\s*(Sat|Saturday),?\s*(\d{1,2}):(\d{2})\s*(AM|PM)\s*-\s*(\d{1,2}):(\d{2})\s*(AM|PM)$/i,
+);
+if (openingHoursMatch && !settings.hours.includes('[PLACEHOLDER]')) {
+  const [, , , openHourText, openMinute, openPeriod, closeHourText, closeMinute, closePeriod] =
+    openingHoursMatch;
+  const to24Hour = (hourText: string, minute: string, period: string) => {
+    const hour = Number(hourText) % 12;
+    return `${String(hour + (period.toUpperCase() === 'PM' ? 12 : 0)).padStart(2, '0')}:${minute}`;
+  };
+  const openingTime = to24Hour(openHourText, openMinute, openPeriod);
+  const closingTime = to24Hour(closeHourText, closeMinute, closePeriod);
+  localBusinessSchema.openingHours = [`Mo-Sa ${openingTime}-${closingTime}`];
+}
 
 if (resolvedOgImage) {
   localBusinessSchema.image = resolvedOgImage;
@@ -77,9 +99,6 @@ if (geo) {
 if (settings.mapsUrl) {
   localBusinessSchema.hasMap = settings.mapsUrl;
 }
-if (settings.googleReviewsUrl) {
-  localBusinessSchema.sameAs = [settings.googleReviewsUrl];
-}
 
 const serializedSchema = JSON.stringify(localBusinessSchema).replace(/</g, '\\u003c');
 ---
@@ -91,8 +110,8 @@ const serializedSchema = JSON.stringify(localBusinessSchema).replace(/</g, '\\u0
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
-    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    {shouldNoindex && <meta name="robots" content="noindex, nofollow" />}
+    {!shouldNoindex && <link rel="canonical" href={canonicalUrl} />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
